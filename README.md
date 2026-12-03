@@ -10,7 +10,18 @@ Colle le mail d'un client → l'IA remplit la fiche (véhicule, couleur, style, 
 2. Sur ton PC : double-clic sur `lancer.bat` (nécessite Python, déjà installé). L'appli s'ouvre sur http://localhost:8765.
 3. Clique sur **Réglages**, colle la clé, enregistre. « Ma ville de base » est déjà réglée sur Toulouse (lieu par défaut, et région privilégiée quand un nom existe ailleurs en France).
 
-## L'utiliser aussi sur ton téléphone (hébergement gratuit)
+## Sur ton téléphone, à la maison (privé, gratuit)
+
+1. Sur le PC : double-clic sur `lancer-telephone.bat`. La fenêtre affiche une adresse du type `http://192.168.1.17:8765`.
+2. La 1ʳᵉ fois, Windows demande l'autorisation du pare-feu : coche **Réseaux privés** uniquement, puis « Autoriser ».
+3. Sur le téléphone, connecté au **même Wi-Fi**, ouvre cette adresse, puis menu du navigateur → « Ajouter à l'écran d'accueil ».
+4. Recolle ta clé Gemini dans Réglages du téléphone (chaque appareil a sa propre mémoire). Pour récupérer historique et favoris : Réglages → Exporter sur le PC, puis Importer sur le téléphone.
+
+Limites : le PC doit rester allumé avec la fenêtre ouverte ; hors de chez toi ça ne marche pas. Sur le téléphone, « Copier la fiche pour le client » télécharge un fichier texte au lieu de copier (le navigateur réserve le presse-papiers aux sites sécurisés).
+
+## L'utiliser partout (hébergement en ligne gratuit)
+
+Nécessite de rendre le dépôt **public** (seul le code est visible, ni ta clé ni tes clients).
 
 GitHub Pages : crée un dépôt GitHub, envoie-y ces fichiers, puis *Settings → Pages → Deploy from branch*. Tu obtiens une adresse `https://<toi>.github.io/<dépôt>/`.
 Ensuite, protège ta clé : dans https://console.cloud.google.com/apis/credentials, restreins-la à cette adresse (« Référents HTTP »).
