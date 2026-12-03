@@ -35,7 +35,7 @@ Légende : 🔴 important · 🟠 à surveiller · 🟢 point fort
 - **Limite** : un nom absent de la signature, ou un mail sans formule de politesse, n'est pas masqué → jette un œil à l'aperçu.
 - RGPD : mentionne dans tes échanges ou CGV que tu utilises un outil d'IA pour préparer les repérages.
 
-🟠 **Clé API stockée en clair dans le navigateur.** Si tu héberges l'appli en ligne, **restreins la clé à ton adresse** (voir README).
+🟠 **Clé API stockée en clair dans le navigateur.** Elle n'est jamais dans le code publié. Google refuse de la limiter à l'adresse du site (clé liée à un compte de service), mais elle est limitée à l'API Gemini et le projet n'a pas de facturation : au pire, quota gratuit consommé. En cas de doute → supprimer et recréer la clé.
 
 🟢 Historique et favoris restent sur ton appareil, rien n'est stocké sur un serveur.
 

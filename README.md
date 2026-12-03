@@ -24,7 +24,8 @@ Limites : le PC doit rester allumé avec la fenêtre ouverte ; hors de chez toi 
 Nécessite de rendre le dépôt **public** (seul le code est visible, ni ta clé ni tes clients).
 
 GitHub Pages : crée un dépôt GitHub, envoie-y ces fichiers, puis *Settings → Pages → Deploy from branch*. Tu obtiens une adresse `https://<toi>.github.io/<dépôt>/`.
-Ensuite, protège ta clé : dans https://console.cloud.google.com/apis/credentials, restreins-la à cette adresse (« Référents HTTP »).
+En ligne : https://razorgit-art.github.io/replieu/
+La clé Gemini créée sur AI Studio ne peut pas être limitée à une adresse (option refusée pour les clés liées à un compte de service). Elle reste protégée : jamais dans le code, limitée à l'API Gemini, projet sans facturation. En cas de doute, supprime-la sur aistudio.google.com/apikey et crées-en une nouvelle.
 
 ⚠️ Historique et favoris sont enregistrés **dans chaque navigateur séparément** : utilise Réglages → Exporter / Importer pour passer du PC au téléphone.
 
