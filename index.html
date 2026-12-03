@@ -50,10 +50,14 @@
       </div>
       <div id="reply-wrap" hidden>
         <h2>4. Réponse au client</h2>
-        <p class="hint">Rédigée avec ton activité et tes exemples de réponses (Réglages), et les lieux cochés « Retenu ».</p>
+        <p class="hint">1. « Rédiger » écrit un brouillon (ton activité, tes exemples, les lieux « Retenu »). 2. Retouche-le ou écris tes propres notes. 3. « Reformuler » le réécrit proprement dans ton style.</p>
         <button type="button" id="btn-reply" class="primary">✉️ Rédiger la réponse</button>
         <textarea id="reply" rows="14" aria-label="Réponse au client" placeholder="La réponse apparaîtra ici, modifiable."></textarea>
-        <button type="button" id="btn-reply-copy">📋 Copier la réponse</button>
+        <div class="row wrap">
+          <input id="reformule-consigne" placeholder="Consigne facultative : plus court, plus chaleureux…" aria-label="Consigne de reformulation">
+          <button type="button" id="btn-reformule" class="primary">✨ Reformuler</button>
+          <button type="button" id="btn-reply-copy">📋 Copier la réponse</button>
+        </div>
       </div>
     </section>
 

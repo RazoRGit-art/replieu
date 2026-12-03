@@ -38,7 +38,7 @@ La clé Gemini créée sur AI Studio ne peut pas être limitée à une adresse (
 - **Fiche client** : coche « Retenu » sur les lieux à proposer, puis « 📋 Copier la fiche pour le client » → colle-la dans ton mail (lieux, raison, GPS, liens Carte et Street View, coucher du soleil).
 - **Soleil** : coucher, heure dorée, heure bleue, et direction du soleil à l'heure dorée (pour placer la voiture face à la lumière ou en contre-jour).
 - **Sur téléphone** : toucher un lieu fait défiler jusqu'à la carte.
-- **Réponse au client** (partie 4) : « ✉️ Rédiger la réponse » écrit un brouillon à ton nom, avec tes prestations et tarifs (Réglages → Mon activité, prérempli depuis jlrphotographie.fr), ton style (Réglages → Exemples de mes réponses : colles-y 2 ou 3 de tes vraies réponses) et les lieux cochés « Retenu ». Le prénom du client est ajouté sur ton appareil, jamais envoyé à l'IA. Relis toujours avant d'envoyer.
+- **Réponse au client** (partie 4) : « ✉️ Rédiger la réponse » écrit un brouillon à ton nom, avec tes prestations et tarifs (Réglages → Mon activité, prérempli depuis jlrphotographie.fr), ton style (Réglages → Exemples de mes réponses : colles-y 2 ou 3 de tes vraies réponses) et les lieux cochés « Retenu ». Le prénom du client est ajouté sur ton appareil, jamais envoyé à l'IA. Retouche le brouillon (ou écris tes notes), puis « ✨ Reformuler » le réécrit proprement dans ton style, avec une consigne facultative (« plus court »…). Relis toujours avant d'envoyer.
 
 ## Fichiers
 

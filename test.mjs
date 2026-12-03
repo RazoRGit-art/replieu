@@ -1,6 +1,6 @@
 // Lancer : node test.mjs
 import assert from 'node:assert/strict';
-import { buildOverpassQuery, parseOverpass, distanceKm, pickCandidates, anonymize, parseJsonReply, esc, splitSecteurs, normalizeProposals, sunEvening, matchPoi, matchAddress, sunPosition, compass, signatureNames, fillGreeting } from './logic.js';
+import { buildOverpassQuery, parseOverpass, distanceKm, pickCandidates, anonymize, parseJsonReply, esc, splitSecteurs, normalizeProposals, sunEvening, matchPoi, matchAddress, sunPosition, compass, signatureNames, fillGreeting, maskClient } from './logic.js';
 
 assert.deepEqual(splitSecteurs("Toulouse Nord / Castelnau-d'Estrétefonds / Fronton ou Blagnac"), ['Toulouse Nord', "Castelnau-d'Estrétefonds", 'Fronton', 'Blagnac']);
 assert.deepEqual(splitSecteurs('Annecy'), ['Annecy']);
@@ -97,5 +97,11 @@ assert.equal(compass(238), 'sud-ouest'); assert.equal(compass(302), 'nord-ouest'
 
 assert.equal(fillGreeting('Bonjour {PRENOM},\nMerci', 'Jeanne Martin – Exemple Prestige Auto'), 'Bonjour Jeanne,\nMerci');
 assert.equal(fillGreeting('Bonjour {PRENOM},', ''), 'Bonjour,');
+
+const cli = 'Jeanne Martin – Exemple Prestige Auto';
+assert.equal(maskClient('Bonjour Jeanne,\nPour Exemple Prestige Auto, Jeanne Martin…', cli), 'Bonjour {PRENOM},\nPour [nom], [nom]…');
+assert.equal(fillGreeting(maskClient('Bonjour Jeanne, à bientôt', cli), cli), 'Bonjour Jeanne, à bientôt', 'aller-retour');
+assert.equal(maskClient('Bonjour Jeanneton', cli), 'Bonjour Jeanneton', 'mot entier seulement');
+assert.equal(maskClient('Bonjour Émilie !', 'Émilie Roux'), 'Bonjour {PRENOM} !', 'prénom accentué');
 
 console.log('OK : tous les tests passent');

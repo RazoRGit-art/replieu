@@ -190,6 +190,18 @@ export function fillGreeting(text, client = '') {
   return text.replace(/\s*\{PRENOM\}/g, prenom ? ' ' + prenom : '');
 }
 
+// Inverse de fillGreeting, avant de renvoyer un brouillon à l'IA : prénom → {PRENOM}, noms du client → [nom].
+export function maskClient(text, client = '') {
+  const names = client.split(' – ').map(s => s.trim()).filter(Boolean);
+  for (const n of names) text = text.split(n).join('[nom]');
+  const prenom = names[0]?.split(/\s+/)[0];
+  if (prenom && prenom.length > 1) {
+    const p = prenom.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    text = text.replace(new RegExp(`(?<!\\p{L})${p}(?!\\p{L})`, 'gu'), '{PRENOM}'); // mot entier, accents compris
+  }
+  return text;
+}
+
 export const compass = az => ['nord', 'nord-est', 'est', 'sud-est', 'sud', 'sud-ouest', 'ouest', 'nord-ouest'][Math.round(az / 45) % 8];
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

@@ -1,4 +1,4 @@
-import { CATEGORIES, buildOverpassQuery, parseOverpass, pickCandidates, anonymize, parseJsonReply, nearestKm, esc, splitSecteurs, normalizeProposals, sunEvening, matchPoi, matchAddress, sunPosition, compass, signatureNames, fillGreeting } from './logic.js';
+import { CATEGORIES, buildOverpassQuery, parseOverpass, pickCandidates, anonymize, parseJsonReply, nearestKm, esc, splitSecteurs, normalizeProposals, sunEvening, matchPoi, matchAddress, sunPosition, compass, signatureNames, fillGreeting, maskClient } from './logic.js';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -17,7 +17,7 @@ const FIELDS = [
   ['decor_couleur', 'Décor qui fait ressortir la couleur', true],
 ];
 
-const VERSION = 'v8'; // affichée à côté du titre : permet de vérifier que le navigateur charge bien la dernière version
+const VERSION = 'v9'; // affichée à côté du titre : permet de vérifier que le navigateur charge bien la dernière version
 $('#ver').textContent = VERSION;
 
 // ---------- Carte ----------
@@ -460,11 +460,51 @@ ${picked.length ? `Lieux que je propose (sans coordonnées) : ${picked.map(p => 
 ${centers.length && f.date ? `Lumière le jour prévu : ${sunLine(shootDay(f), centers[0]).split('\n')[0]}` : ''}
 Règles : réponds point par point à ses questions ; recommande la formule la plus adaptée parmi mes tarifs en rappelant « hors frais de déplacement » ; ne promets aucune date ni disponibilité, propose d'en convenir ; pour un professionnel, propose un devis ; termine par une question ou une proposition d'étape suivante. Commence par « Bonjour {PRENOM}, » (n'écris jamais de nom) et ne mets pas de signature.
 Réponds UNIQUEMENT avec un objet JSON : {"objet":"objet du mail","reponse":"texte complet"}`);
+  showReply(r, f);
+  status('Brouillon rédigé : retouche-le si besoin, puis « Reformuler » pour une version propre.');
+});
+
+const signature = () => store.get('signature', '') || 'JLR Photographie';
+function showReply(r, f) {
   if (typeof r?.reponse !== 'string') throw new Error("L'IA n'a pas renvoyé de réponse. Relance.");
-  const sig = store.get('signature', '') || 'JLR Photographie';
-  $('#reply').value = `Objet : ${String(r.objet || '').slice(0, 150)}\n\n${fillGreeting(r.reponse, f.client)}\n\n${sig}`;
+  $('#reply').value = `Objet : ${String(r.objet || '').slice(0, 150)}\n\n${fillGreeting(r.reponse, f.client)}\n\n${signature()}`;
   current.reponse = $('#reply').value;
-  status('Réponse rédigée : relis-la et modifie-la avant de l’envoyer.');
+}
+
+// Reformule le texte de la zone (brouillon de l'IA retouché, ou tes propres notes) dans ton style.
+$('#btn-reformule').onclick = e => busy(e.target, async () => {
+  const f = current.fiche || {};
+  let draft = $('#reply').value.trim();
+  if (!draft) return status('Écris d’abord un brouillon (ou clique « Rédiger la réponse »).', true);
+  const sig = signature();
+  if (draft.endsWith(sig)) draft = draft.slice(0, -sig.length).trim(); // la signature est remise après
+  draft = anonymize(maskClient(draft, f.client));
+  const consigne = $('#reformule-consigne').value.trim();
+  const exemples = anonymize(store.get('exemples', ''));
+  status('Reformulation par l’IA…');
+  const r = await gemini(`Tu es un photographe automobile. Reformule ce brouillon de réponse à un client pour qu'il soit clair, fluide et professionnel, dans mon style.
+Garde TOUTES les informations, prix, propositions et questions du brouillon ; n'ajoute aucun prix, date ou engagement qui n'y est pas. Corrige l'orthographe.
+${consigne ? `Consigne : ${consigne}` : 'Garde à peu près la même longueur.'}
+Mon activité et mon ton :
+"""
+${profil()}
+"""
+${exemples ? `Exemples de mes propres réponses (imite le ton) :
+"""
+${exemples}
+"""` : ''}
+${current.mail ? `Mail du client auquel je réponds (noms masqués) :
+"""
+${current.mail}
+"""` : ''}
+Brouillon :
+"""
+${draft}
+"""
+Garde « {PRENOM} » et « [nom] » tels quels, commence par « Bonjour {PRENOM}, » et ne mets pas de signature.
+Réponds UNIQUEMENT avec un objet JSON : {"objet":"objet du mail","reponse":"texte complet"}`);
+  showReply(r, f);
+  status('Reformulé : relis avant d’envoyer. Tu peux retoucher et reformuler encore.');
 });
 $('#reply').oninput = () => { current.reponse = $('#reply').value; };
 $('#btn-reply-copy').onclick = () => copyOrDownload($('#reply').value, 'reponse-client.txt', 'Réponse copiée : colle-la dans ton mail.');
