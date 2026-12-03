@@ -30,6 +30,8 @@ button.primary { background: var(--accent); color: #111; border-color: var(--acc
 #btn-osm { margin-top: .6rem; }
 .row.wrap { flex-wrap: wrap; }
 #sun { white-space: pre-line; }
+#reply { width: 100%; margin: .6rem 0; }
+#reply-wrap { margin-top: 1.2rem; }
 #sent-preview { white-space: pre-wrap; font-size: .8rem; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: .6rem; max-height: 200px; overflow: auto; }
 button:disabled { opacity: .5; cursor: wait; }
 .hint { color: var(--muted); font-size: .85rem; margin: .3rem 0; }

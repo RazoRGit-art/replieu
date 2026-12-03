@@ -1,4 +1,4 @@
-import { CATEGORIES, buildOverpassQuery, parseOverpass, pickCandidates, anonymize, parseJsonReply, nearestKm, esc, splitSecteurs, normalizeProposals, sunEvening, matchPoi, matchAddress, sunPosition, compass, signatureNames } from './logic.js';
+import { CATEGORIES, buildOverpassQuery, parseOverpass, pickCandidates, anonymize, parseJsonReply, nearestKm, esc, splitSecteurs, normalizeProposals, sunEvening, matchPoi, matchAddress, sunPosition, compass, signatureNames, fillGreeting } from './logic.js';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -17,7 +17,7 @@ const FIELDS = [
   ['decor_couleur', 'Décor qui fait ressortir la couleur', true],
 ];
 
-const VERSION = 'v7'; // affichée à côté du titre : permet de vérifier que le navigateur charge bien la dernière version
+const VERSION = 'v8'; // affichée à côté du titre : permet de vérifier que le navigateur charge bien la dernière version
 $('#ver').textContent = VERSION;
 
 // ---------- Carte ----------
@@ -110,7 +110,8 @@ ${anonymize(mail)}
   fiche.client = signatureNames(mail).join(' – '); // reste local, pour retrouver le client dans l'historique
   $('#sent-preview').textContent = anonymize(mail);
   $('#sent-wrap').hidden = false;
-  current = { fiche: null, results: [] }; // nouveau client : on repart de zéro
+  current = { fiche: null, results: [], mail: anonymize(mail) }; // nouveau client : on repart de zéro
+  $('#reply-wrap').hidden = false; $('#reply').value = '';
   layer.clearLayers();
   $('#results-wrap').hidden = true;
   fillForm(fiche);
@@ -262,7 +263,7 @@ async function search(mode) {
     const found = await proposeWithAI(fiche, centers);
     const ranked = [...favs.map(f => ({ ...f, score: null, raison: 'Ton spot favori', conseil: f.note })), ...found];
     if (!ranked.length) throw new Error('Aucun lieu proposé : élargis le rayon ou précise les besoins, puis relance.');
-    current = { fiche, centers, results: ranked, retenus: [] };
+    current = { fiche, centers, results: ranked, retenus: [], mail: current.mail };
     render();
     const count = src => found.filter(p => p.src === src).length;
     const unverified = found.filter(p => !p.verified).length;
@@ -324,7 +325,7 @@ ${lines}`);
   const prevIA = (current.results || []).filter(r => r.cat === 'ia');
   ranked = [...favs.map(f => ranked.find(r => r.id === f.id) || { ...f, score: null, raison: 'Ton spot favori', conseil: f.note }),
     ...prevIA, ...ranked.filter(r => r.cat !== 'favori' && !prevIA.some(p => p.id === r.id))];
-  current = { fiche, centers, results: ranked, retenus: [] };
+  current = { fiche, centers, results: ranked, retenus: [], mail: current.mail };
   render();
   if (ranked.every(r => r.score !== null)) status(`${ranked.length} lieux proposés. Vérifie toujours l’accès et les autorisations sur place.` + failedNote(failed), failed.length > 0);
 }
@@ -406,13 +407,67 @@ $('#btn-client').onclick = async () => {
         `   Street View : https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${ll}`].filter(Boolean).join('\n');
     }),
   ].join('\n');
-  try { await navigator.clipboard.writeText(text); status(`Fiche copiée (${picked.length} lieu(x)) : colle-la dans ton mail au client.`); }
-  catch { // presse-papiers refusé : on télécharge un fichier texte à la place
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([text], { type: 'text/plain' })), download: 'fiche-reperage.txt' });
-    a.click(); URL.revokeObjectURL(a.href);
-    status('Fiche téléchargée (fiche-reperage.txt).');
-  }
+  await copyOrDownload(text, 'fiche-reperage.txt', `Fiche copiée (${picked.length} lieu(x)) : colle-la dans ton mail au client.`);
 };
+
+async function copyOrDownload(text, filename, okMsg) {
+  try { await navigator.clipboard.writeText(text); status(okMsg); }
+  catch { // presse-papiers refusé (site non https) : on télécharge un fichier texte à la place
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([text], { type: 'text/plain' })), download: filename });
+    a.click(); URL.revokeObjectURL(a.href);
+    status(`Texte téléchargé (${filename}).`);
+  }
+}
+
+// ---------- Réponse au mail du client ----------
+const DEFAULT_PROFIL = `JLR Photographie – photographe automobile & corporate basé à Toulouse, intervient à Toulouse et dans toute l'Occitanie.
+Slogan : « L'art de sublimer votre image ».
+Particuliers (automobile), tarifs hors frais de déplacement :
+- Pack 10 photos : à partir de 60 € – 10 photos retouchées HD, lieu choisi selon le véhicule, mise en scène, fichiers impression & web.
+- Pack 15 photos (recommandé) : à partir de 80 € – 15 photos retouchées HD, sélection élargie.
+- Pack Premium : à partir de 150 € – 20 photos retouchées HD dont 5 en rolling shot, lieu d'exception choisi pour le véhicule.
+- Option rolling shot : + 50 € (5 photos en roulage, effet de filé).
+- Bon cadeau possible.
+Livraison sous 1 à 2 semaines via une galerie privée en ligne. Conseil : véhicule propre, jantes soignées.
+Professionnels : portraits, reportages d'atelier / concession / événement, véhicules pour marques et garages, contenus web et réseaux – sur devis après un court échange.
+Références : DS Toulouse Montaudran, Ewigo Balma, USAutoparts.
+Ton : vouvoiement, première personne (« je »), passionné et élégant, vocabulaire photo/auto.`;
+const profil = () => store.get('profil', '') || DEFAULT_PROFIL;
+
+$('#btn-reply').onclick = e => busy(e.target, async () => {
+  const { fiche, mail, results = [], retenus = [] } = current;
+  if (!mail) return status('Analyse d’abord le mail du client (étape 1).', true);
+  const f = fiche || {};
+  const picked = results.filter(p => retenus.includes(p.id));
+  const centers = current.centers || (current.center ? [current.center] : []);
+  status('Rédaction de la réponse par l’IA…');
+  const exemples = anonymize(store.get('exemples', ''));
+  const r = await gemini(`Tu rédiges la réponse d'un photographe automobile à un mail client, en son nom et à la première personne.
+Mon activité (seule source pour les prestations et les prix, n'invente aucun autre tarif, délai ou condition) :
+"""
+${profil()}
+"""
+${exemples ? `Exemples de mes propres réponses : imite leur ton, leur longueur, leurs formules d'accroche et de fin.
+"""
+${exemples}
+"""` : ''}
+Mail du client (noms masqués) :
+"""
+${mail}
+"""
+Ce que j'ai compris de sa demande : ${JSON.stringify({ ...f, client: undefined, categories: undefined })}
+${picked.length ? `Lieux que je propose (sans coordonnées) : ${picked.map(p => `${p.name}${p.commune ? ` (${p.commune})` : ''}`).join(' ; ')}` : "Je n'ai pas encore choisi de lieux : dis que je proposerai des lieux adaptés à son véhicule."}
+${centers.length && f.date ? `Lumière le jour prévu : ${sunLine(shootDay(f), centers[0]).split('\n')[0]}` : ''}
+Règles : réponds point par point à ses questions ; recommande la formule la plus adaptée parmi mes tarifs en rappelant « hors frais de déplacement » ; ne promets aucune date ni disponibilité, propose d'en convenir ; pour un professionnel, propose un devis ; termine par une question ou une proposition d'étape suivante. Commence par « Bonjour {PRENOM}, » (n'écris jamais de nom) et ne mets pas de signature.
+Réponds UNIQUEMENT avec un objet JSON : {"objet":"objet du mail","reponse":"texte complet"}`);
+  if (typeof r?.reponse !== 'string') throw new Error("L'IA n'a pas renvoyé de réponse. Relance.");
+  const sig = store.get('signature', '') || 'JLR Photographie';
+  $('#reply').value = `Objet : ${String(r.objet || '').slice(0, 150)}\n\n${fillGreeting(r.reponse, f.client)}\n\n${sig}`;
+  current.reponse = $('#reply').value;
+  status('Réponse rédigée : relis-la et modifie-la avant de l’envoyer.');
+});
+$('#reply').oninput = () => { current.reponse = $('#reply').value; };
+$('#btn-reply-copy').onclick = () => copyOrDownload($('#reply').value, 'reponse-client.txt', 'Réponse copiée : colle-la dans ton mail.');
 
 // ---------- Historique ----------
 $('#btn-save').onclick = () => {
@@ -444,7 +499,8 @@ $('#dlg-history').onclick = e => {
   const { open, del, delfav } = e.target.dataset;
   if (open) {
     const x = store.get('history', []).find(x => String(x.id) === open);
-    current = { id: x.id, fiche: x.fiche, center: x.center, centers: x.centers, results: x.results, retenus: x.retenus || [] };
+    current = { id: x.id, fiche: x.fiche, center: x.center, centers: x.centers, results: x.results, retenus: x.retenus || [], mail: x.mail, reponse: x.reponse };
+    $('#reply-wrap').hidden = false; $('#reply').value = x.reponse || '';
     fillForm(x.fiche);
     render();
     $('#dlg-history').close();
@@ -458,15 +514,22 @@ $('#btn-settings').onclick = () => {
   $('#api-key').value = store.get('apiKey', '');
   $('#api-model').value = store.get('model', '');
   $('#base').value = store.get('base', '');
+  $('#profil').value = profil();
+  $('#exemples').value = store.get('exemples', '');
+  $('#signature').value = store.get('signature', '');
   $('#dlg-settings').showModal();
 };
 $('#btn-settings-ok').onclick = () => {
   store.set('apiKey', $('#api-key').value.trim());
   store.set('model', $('#api-model').value.trim());
   store.set('base', $('#base').value.trim());
+  const p = $('#profil').value.trim();
+  store.set('profil', p === DEFAULT_PROFIL ? '' : p); // vide = suit le profil par défaut
+  store.set('exemples', $('#exemples').value.trim());
+  store.set('signature', $('#signature').value.trim());
 };
 $('#btn-export').onclick = () => {
-  const blob = new Blob([JSON.stringify({ history: store.get('history', []), favs: store.get('favs', []) }, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ history: store.get('history', []), favs: store.get('favs', []), profil: store.get('profil', ''), exemples: store.get('exemples', ''), signature: store.get('signature', '') }, null, 2)], { type: 'application/json' });
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `replieu-sauvegarde-${new Date().toISOString().slice(0, 10)}.json` });
   a.click();
   URL.revokeObjectURL(a.href);
@@ -479,6 +542,7 @@ $('#file-import').onchange = async e => {
     const merge = (a, b) => [...new Map([...a, ...b].map(x => [x.id, x])).values()];
     store.set('history', merge(store.get('history', []), data.history));
     store.set('favs', merge(store.get('favs', []), data.favs));
+    for (const k of ['profil', 'exemples', 'signature']) if (typeof data[k] === 'string' && data[k]) store.set(k, data[k]);
     alert('Import terminé.');
   } catch { alert('Fichier de sauvegarde invalide.'); }
   e.target.value = '';

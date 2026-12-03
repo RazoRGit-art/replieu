@@ -1,6 +1,6 @@
 // Lancer : node test.mjs
 import assert from 'node:assert/strict';
-import { buildOverpassQuery, parseOverpass, distanceKm, pickCandidates, anonymize, parseJsonReply, esc, splitSecteurs, normalizeProposals, sunEvening, matchPoi, matchAddress, sunPosition, compass, signatureNames } from './logic.js';
+import { buildOverpassQuery, parseOverpass, distanceKm, pickCandidates, anonymize, parseJsonReply, esc, splitSecteurs, normalizeProposals, sunEvening, matchPoi, matchAddress, sunPosition, compass, signatureNames, fillGreeting } from './logic.js';
 
 assert.deepEqual(splitSecteurs("Toulouse Nord / Castelnau-d'Estrétefonds / Fronton ou Blagnac"), ['Toulouse Nord', "Castelnau-d'Estrétefonds", 'Fronton', 'Blagnac']);
 assert.deepEqual(splitSecteurs('Annecy'), ['Annecy']);
@@ -94,5 +94,8 @@ assert.ok(Math.abs(dec.altitude + 0.83) < 0.5, 'altitude au coucher ' + dec.alti
 assert.ok(Math.abs(dec.azimuth - 237.6) < 1, 'azimut décembre ' + dec.azimuth);
 assert.ok(Math.abs(jun.azimuth - 304.2) < 1, 'azimut juin ' + jun.azimuth);
 assert.equal(compass(238), 'sud-ouest'); assert.equal(compass(302), 'nord-ouest'); assert.equal(compass(359), 'nord');
+
+assert.equal(fillGreeting('Bonjour {PRENOM},\nMerci', 'Jeanne Martin – Exemple Prestige Auto'), 'Bonjour Jeanne,\nMerci');
+assert.equal(fillGreeting('Bonjour {PRENOM},', ''), 'Bonjour,');
 
 console.log('OK : tous les tests passent');

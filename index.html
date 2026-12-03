@@ -48,6 +48,13 @@
           <button type="button" id="btn-save" class="primary">Enregistrer ce client dans l'historique</button>
         </div>
       </div>
+      <div id="reply-wrap" hidden>
+        <h2>4. Réponse au client</h2>
+        <p class="hint">Rédigée avec ton activité et tes exemples de réponses (Réglages), et les lieux cochés « Retenu ».</p>
+        <button type="button" id="btn-reply" class="primary">✉️ Rédiger la réponse</button>
+        <textarea id="reply" rows="14" aria-label="Réponse au client" placeholder="La réponse apparaîtra ici, modifiable."></textarea>
+        <button type="button" id="btn-reply-copy">📋 Copier la réponse</button>
+      </div>
     </section>
 
     <section id="map-wrap">
@@ -67,6 +74,14 @@
       <label for="base">Ma ville de base</label>
       <input id="base" placeholder="Toulouse, Haute-Garonne">
       <p class="hint">Utilisée si le mail ne précise pas de lieu, et pour privilégier ta région quand un nom existe ailleurs en France.</p>
+      <h3>Réponses aux clients</h3>
+      <label for="profil">Mon activité (prestations, tarifs, ton)</label>
+      <textarea id="profil" rows="8"></textarea>
+      <p class="hint">Prérempli depuis jlrphotographie.fr. Mets-le à jour si tes tarifs changent : l'IA n'utilise que ces prix.</p>
+      <label for="exemples">Exemples de mes réponses</label>
+      <textarea id="exemples" rows="8" placeholder="Colle ici 2 ou 3 réponses que tu as déjà envoyées à des clients, séparées par ---"></textarea>
+      <label for="signature">Ma signature</label>
+      <textarea id="signature" rows="3" placeholder="JLR Photographie"></textarea>
       <h3>Sauvegarde</h3>
       <p class="hint">Ton historique et tes favoris sont stockés seulement dans ce navigateur. Exporte-les de temps en temps.</p>
       <div class="row">

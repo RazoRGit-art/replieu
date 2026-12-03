@@ -184,6 +184,12 @@ export function sunPosition(date, lat, lon) {
   return { azimuth: (az + 360) % 360, altitude: alt };
 }
 
+// Remplace {PRENOM} (écrit par l'IA, qui ne voit pas les noms) par le prénom du client, connu seulement sur l'appareil.
+export function fillGreeting(text, client = '') {
+  const prenom = client.split(' – ')[0].trim().split(/\s+/)[0] || '';
+  return text.replace(/\s*\{PRENOM\}/g, prenom ? ' ' + prenom : '');
+}
+
 export const compass = az => ['nord', 'nord-est', 'est', 'sud-est', 'sud', 'sud-ouest', 'ouest', 'nord-ouest'][Math.round(az / 45) % 8];
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
